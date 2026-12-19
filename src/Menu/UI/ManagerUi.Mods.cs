@@ -226,11 +226,11 @@ internal sealed partial class ManagerUi
     }
 
     /// <summary>Content-only changes apply now; anything with plugins needs a restart.</summary>
-    void AfterChange(List<string> ids, string what)
+    void AfterChange(List<string> ids, string what, bool? hasCode = null, bool? hasContent = null)
     {
         var rows = ModsModel.Current?.Rows.Where(r => ids.Contains(r.Id, StringComparer.OrdinalIgnoreCase)).ToList() ?? new();
-        bool code = rows.Count == 0 || rows.Any(r => r.HasPlugins || r.Loaded.Count > 0);
-        bool content = rows.Any(r => r.HasSongs || r.HasConfig);
+        bool code = hasCode ?? (rows.Count == 0 || rows.Any(r => r.HasPlugins || r.Loaded.Count > 0));
+        bool content = hasContent ?? rows.Any(r => r.HasSongs || r.HasConfig);
         if (content) ModsModel.ApplyContentLive(msg => Toast(code ? $"{what}. {msg} Code changes apply after a restart." : $"{what}. {msg}"));
         else ModsModel.Refresh();
         if (!content) Toast(code ? $"{what}. Takes effect when the game restarts." : what + ".");

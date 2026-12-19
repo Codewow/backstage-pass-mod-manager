@@ -114,6 +114,6 @@ internal sealed partial class ManagerUi
         else if (missing.Count > 0)
             Modal($"{what}.\n\nIt also needs:\n  " + string.Join("\n  ", missing) + "\n\nInstall those too; until then it stays inactive.");
         GoTo(Page.Mods);
-        AfterChange(ids, what);
+        AfterChange(ids, what, hasCode: newCand.PluginFiles.Count > 0, hasContent: m.HasContent);
     }
 }
