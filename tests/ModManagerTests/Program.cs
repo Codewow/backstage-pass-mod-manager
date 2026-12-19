@@ -31,6 +31,7 @@ static class Program
             ScannerTests();
             ResolverTests();
             SyncTests();
+            PatcherBinaryTests();
             if (!skipPs)
             {
                 PackModTests();
@@ -673,6 +674,70 @@ static class Program
         });
     }
 
+    // ------------------------------------------------------------------ the built patcher against the real BepInEx core
+
+    /// <summary>GameDir from local.props (only read: the real BepInEx\core is loaded from there, nothing is written).</summary>
+    static string ReadGameDir()
+    {
+        var p = Path.Combine(RepoRoot, "local.props");
+        if (!File.Exists(p)) return null;
+        var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(p), "<GameDir>(.*?)</GameDir>");
+        return m.Success ? m.Groups[1].Value.Trim() : null;
+    }
+
+    static void PatcherBinaryTests()
+    {
+        Console.WriteLine("Built patcher vs. the real BepInEx be.794 core (read-only)");
+        var gameDir = ReadGameDir();
+        var core = gameDir == null ? null : Path.Combine(gameDir, "BepInEx", "core");
+        var dll = Path.Combine(RepoRoot, "src", "Patcher", "bin", "Release", "net6.0", "BackstagePass.ModManager.Patcher.dll");
+        if (core == null || !File.Exists(Path.Combine(core, "BepInEx.Preloader.Core.dll")) || !File.Exists(dll))
+        {
+            Console.WriteLine("  skip (needs local.props GameDir with BepInEx, and a Release build of src/Patcher)");
+            return;
+        }
+        var alc = new System.Runtime.Loader.AssemblyLoadContext("bpmm-patcher-test", isCollectible: false);
+        alc.Resolving += (ctx, name) =>
+        {
+            var p = Path.Combine(core, name.Name + ".dll");
+            return File.Exists(p) ? ctx.LoadFromAssemblyPath(p) : null;
+        };
+        System.Reflection.Assembly asm = null;
+        Type t = null;
+        Test("patcher type is a BasePatcher with [PatcherPluginInfo]", () =>
+        {
+            asm = alc.LoadFromAssemblyPath(dll);
+            t = asm.GetType("BackstagePass.ModManager.Patcher.ModSyncPatcher", true);
+            Eq("BepInEx.Preloader.Core.Patching.BasePatcher", t.BaseType.FullName);
+            var attr = t.GetCustomAttributesData().SingleOrDefault(a => a.AttributeType.FullName == "BepInEx.Preloader.Core.Patching.PatcherPluginInfoAttribute");
+            True(attr != null, "attribute missing");
+            Eq(3, attr.ConstructorArguments.Count);
+            var init = t.GetMethod("Initialize");
+            Eq(t.BaseType, init.GetBaseDefinition().DeclaringType, "Initialize overrides BasePatcher.Initialize");
+            True(init.GetBaseDefinition().IsVirtual);
+        });
+        Test("patcher Initialize syncs a fake game", () =>
+        {
+            if (t == null) throw new Exception("type not loaded");
+            var g = FakeGame("patchergame");
+            ModZip(g, "test.realpatcher", "1.0.0", dll: "RealPatcher.dll");
+            var bepCore = alc.LoadFromAssemblyName(new System.Reflection.AssemblyName("BepInEx.Core"));
+            var paths = bepCore.GetType("BepInEx.Paths", true);
+            var set = paths.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                           .First(m => m.Name == "SetExecutablePath");
+            var ps = set.GetParameters();
+            var args = new object[ps.Length];
+            for (int i = 0; i < ps.Length; i++)
+                args[i] = i == 0 ? Path.Combine(g.GameDir, "Fake.exe") : i == 1 && ps[i].ParameterType == typeof(string) ? g.BepInExDir : ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
+            set.Invoke(null, args);
+            Eq(FileUtil.Norm(g.GameDir), FileUtil.Norm((string)paths.GetProperty("GameRootPath").GetValue(null)), "Paths.GameRootPath");
+            var patcher = Activator.CreateInstance(t);
+            t.GetMethod("Initialize").Invoke(patcher, null);
+            True(File.Exists(Path.Combine(g.PluginsDir, "test.realpatcher", "RealPatcher.dll")), "plugin installed by the real patcher binary");
+            True(File.Exists(g.StatusPath));
+        });
+    }
+
     // ------------------------------------------------------------------ PowerShell tools
 
     static (int Code, string Out) Ps(string script, params string[] args)
@@ -758,6 +823,8 @@ static class Program
             Eq(0, code, "pack-setup: " + output);
             var setupZip = Path.Combine(outDir, "BackstagePass-Setup-9.9.9.zip");
             True(File.Exists(setupZip), output);
+            using (var sz = ZipFile.OpenRead(setupZip))
+                True(sz.Entries.All(en => !en.FullName.Contains('\\')), "setup zip uses forward slashes");
             var unpacked = NewDir("setupunzip");
             ZipFile.ExtractToDirectory(setupZip, unpacked);
             var root = Directory.GetDirectories(unpacked).Single();

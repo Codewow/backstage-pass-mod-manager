@@ -78,8 +78,18 @@ Uninstall: double-click Uninstall.bat. Your mod zips, songs and settings are kep
 
 $zipPath = Join-Path $Out "$name.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-# ZipFile writes forward-slash entry names (Compress-Archive on Windows PowerShell 5.1 does not)
-[System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+# entries written one by one with forward slashes (Compress-Archive / CreateFromDirectory on Windows PowerShell 5.1 use '\')
+$fs = [IO.File]::Open($zipPath, [IO.FileMode]::CreateNew)
+try {
+    $zip = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($f in Get-ChildItem $stage -Recurse -File) {
+            $rel = $f.FullName.Substring($stage.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)
+        }
+        [void]$zip.CreateEntry("$name/mods/")   # keep the (possibly empty) mods folder
+    } finally { $zip.Dispose() }
+} finally { $fs.Dispose() }
 Remove-Item $stage -Recurse -Force
 Write-Host "Packed $zipPath" -ForegroundColor Green
 exit 0

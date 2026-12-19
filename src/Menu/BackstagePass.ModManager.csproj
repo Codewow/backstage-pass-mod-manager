@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game folder: set GameDir in ..\..\local.props (untracked; copy local.props.example) or pass -p:GameDir=... -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>BackstagePass.ModManager</AssemblyName>
+    <RootNamespace>BackstagePass.ModManager</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>0.1.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GameDir)\BepInEx\core\*.dll" Exclude="$(GameDir)\BepInEx\core\dobby.dll" Private="false" />
+    <Reference Include="$(GameDir)\BepInEx\interop\*.dll" Private="false" />
+    <Compile Include="..\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\installer\Mods-README.txt" LogicalName="Mods-README.txt" />
+  </ItemGroup>
+  <!-- No post-build copy: install by copying bin\Release\net6.0\BackstagePass.ModManager.dll to
+       BepInEx\plugins\BackstagePass.ModManager\ (the setup installer does this). -->
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '' Or !Exists('$(GameDir)\BepInEx\interop')" Text="Set GameDir (the game folder with BepInEx installed and launched once) in local.props or with -p:GameDir=..." />
+  </Target>
+</Project>
