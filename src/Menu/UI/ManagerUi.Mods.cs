@@ -78,9 +78,9 @@ internal sealed partial class ManagerUi
         bool visible = _g.Clip is not Rect c || (r.y >= c.y - 1 && r.yMax <= c.yMax + 1);
         if (visible) _g.Fill(r, new Color(1, 1, 1, 0.04f));
         var (status, color) = StatusOf(row);
-        _g.Text(new Rect(r.x + 12, r.y + 6, r.width - 560, 28), $"{row.Name}  {row.Version}" + (row.Author.Length > 0 ? $"   by {row.Author}" : ""), _g.Bold);
+        _g.Text(new Rect(r.x + 12, r.y + 6, r.width - 560, 28), $"{row.Name ?? row.Id}  {row.Version}" + (!string.IsNullOrEmpty(row.Author) ? $"   by {row.Author}" : ""), _g.Bold);
         _g.Text(new Rect(r.x + 12, r.y + 34, r.width - 560, 24), status, _g.Small, color);
-        var sub = row.Unmanaged ? row.Source : $"{row.Source}   ({row.Id})" + (row.Candidate != null ? "   " + row.Candidate.Summary() : "");
+        var sub = row.Unmanaged ? (row.Source ?? "") : $"{row.Source}   ({row.Id})" + (row.Candidate != null ? "   " + row.Candidate.Summary() : "");
         _g.Text(new Rect(r.x + 12, r.y + 58, r.width - 560, 22), sub, _g.Small, Dim);
 
         float bx = r.xMax - 10, by = r.y + 20, bh = 42;
@@ -93,7 +93,7 @@ internal sealed partial class ManagerUi
         {
             bx -= 130; if (_g.Button(new Rect(bx, by, 120, bh), "Update", tint: Info)) UpdateChecker.Download(row, Toast);
         }
-        bx -= 120; if (_g.Button(new Rect(bx, by, 110, bh), "Settings", enabled: row.Loaded.Count > 0)) { _settingsRow = row; GoTo(Page.Settings); return; }
+        bx -= 120; if (_g.Button(new Rect(bx, by, 110, bh), "Settings", enabled: row.Loaded?.Count > 0)) { _settingsRow = row; GoTo(Page.Settings); return; }
         if (!row.Unmanaged && row.Candidate?.Manifest != null && row.Decision?.Status != ModStatus.Duplicate)
         {
             bx -= 120;

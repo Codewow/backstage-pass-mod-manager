@@ -14,7 +14,7 @@ namespace BackstagePass.ModManager.Mods;
 /// <summary>One line of the mod list.</summary>
 internal sealed class ModRow
 {
-    public string Id, Name, Version, Author, Description, Website, Github, Source;
+    public string Id = "", Name = "", Version = "", Author = "", Description = "", Website, Github, Source = "";
     public ModCandidate Candidate;
     public ModDecision Decision;
     public bool Enabled = true;
