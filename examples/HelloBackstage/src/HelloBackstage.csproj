@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GameDir comes from the repo's untracked local.props (copy local.props.example). -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\..\local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>HelloBackstage</AssemblyName>
+    <RootNamespace>HelloBackstage</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences;Build">
+    <Error Condition="'$(GameDir)' == ''" Text="GameDir is not set. Copy local.props.example to local.props at the repo root and set the game folder (the one containing BepInEx)." />
+  </Target>
+  <ItemGroup>
+    <!-- BepInEx + the interop assemblies BepInEx generates from the game on first start. Never ship these. -->
+    <Reference Include="$(GameDir)\BepInEx\core\*.dll" Private="false" />
+    <Reference Include="$(GameDir)\BepInEx\interop\*.dll" Private="false" />
+  </ItemGroup>
+</Project>

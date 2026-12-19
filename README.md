@@ -6,6 +6,7 @@ removes them, and the in-game menu shows what is going on. MIT licensed (see `LI
 
 - **Mod format**: [docs/mod-format.md](docs/mod-format.md) (`backstage-mod.json`, content types, version ranges, updates, packing)
 - **Tool menu for other mods**: [docs/mod-hub.md](docs/mod-hub.md) (the "Backstage" main-menu entry, `ModHub.Register`)
+- **Writing your own mods**: [docs/modding-guide.md](docs/modding-guide.md) (decompiled references, hooking on IL2CPP, gotchas, UI, rules) and the buildable template [examples/HelloBackstage](examples/HelloBackstage)
 
 ## Components
 

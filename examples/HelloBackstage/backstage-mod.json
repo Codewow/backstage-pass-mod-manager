@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "example.hellobackstage",
+  "name": "Hello Backstage (example)",
+  "version": "0.1.0",
+  "author": "Your name",
+  "description": "Template mod: config, a safe hook, an IMGUI overlay and a Backstage menu entry.",
+  "plugins": ["plugins/HelloBackstage.dll"]
+}
