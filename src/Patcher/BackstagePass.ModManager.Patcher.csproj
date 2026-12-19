@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game folder: set GameDir in ..\..\local.props (untracked; copy local.props.example) or pass -p:GameDir=... -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>BackstagePass.ModManager.Patcher</AssemblyName>
+    <RootNamespace>BackstagePass.ModManager.Patcher</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>0.1.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only BepInEx core: the patcher runs in the preloader, before the game's interop assemblies are usable. -->
+    <Reference Include="$(GameDir)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(GameDir)\BepInEx\core\BepInEx.Preloader.Core.dll" Private="false" />
+    <Compile Include="..\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\installer\Mods-README.txt" LogicalName="Mods-README.txt" />
+  </ItemGroup>
+  <!-- No post-build copy: install by copying bin\Release\net6.0\BackstagePass.ModManager.Patcher.dll to
+       BepInEx\patchers\BackstagePass.ModManager\ (the setup installer does this). -->
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '' Or !Exists('$(GameDir)\BepInEx\core\BepInEx.Preloader.Core.dll')" Text="Set GameDir (the game folder with BepInEx installed) in local.props or with -p:GameDir=..." />
+  </Target>
+</Project>

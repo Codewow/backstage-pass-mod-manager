@@ -1,0 +1,11 @@
+bin/
+obj/
+*.dll
+*.pdb
+*.user
+.vs/
+.idea/
+*.log
+
+local.props
+dist/

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- The game folder (BepInEx installed and the game launched once, so BepInEx\interop exists). -->
+    <GameDir>C:\Program Files (x86)\Steam\steamapps\common\YOUR_GAME_FOLDER</GameDir>
+  </PropertyGroup>
+</Project>
