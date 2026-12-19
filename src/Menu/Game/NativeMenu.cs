@@ -224,7 +224,7 @@ internal static class NativeMenu
             var go = UnityEngine.Object.Instantiate(_itemTemplate, parent);
             go.name = "BackstagePassItem_" + e.Id;
             bool ok = e.Available(out var reason);
-            SetLabel(go, ok ? e.Title : $"{e.Title}  ({reason})");
+            SetLabel(go, e.Title);   // short label; locked (greyed) when unavailable, reason shown as a toast on press
             var nav = go.GetComponent<SubmittableNavigatable>();
             var entry = e;
             Handlers[nav.Pointer] = () =>
@@ -254,6 +254,20 @@ internal static class NativeMenu
         try { _menu._subMenuTitle?.SetTextDirectly(Plugin.NativeMenuTitle.Value); } catch { }
         _subOpen = true;
         _openedAt = Time.unscaledTime;
+        HideMainList();
+    }
+
+    /// <summary>The game's fade between lists can leave the main list drawn under ours: keep it hidden while we are open.</summary>
+    static void HideMainList()
+    {
+        try
+        {
+            var main = _menu?._mainSubMenu;
+            if (main == null) return;
+            if (main.alpha != 0f) main.alpha = 0f;
+            main.interactable = false; main.blocksRaycasts = false;
+        }
+        catch { }
     }
 
     /// <summary>Closes our submenu and shows the game's main list.</summary>
@@ -263,6 +277,7 @@ internal static class NativeMenu
         _subOpen = false;
         try { if (_submenu != null) _submenu.SetActive(false); } catch { }
         if (_menu == null) return;
+        try { var main = _menu._mainSubMenu; if (main != null) { main.alpha = 1f; main.interactable = true; main.blocksRaycasts = true; } } catch { }
         _redirecting = true;
         try { _menu.ShowMainSubMenu(); }
         finally { _redirecting = false; }
@@ -274,6 +289,7 @@ internal static class NativeMenu
         if (!_subOpen || Failed) return;
         try
         {
+            HideMainList();
             if (Time.unscaledTime - _openedAt < 0.2f) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             var gp = UnityEngine.InputSystem.Gamepad.current;
