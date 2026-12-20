@@ -24,7 +24,7 @@ public sealed class NullLog : ILog
 
 public static class ManagerInfo
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
     public const string PluginGuid = "local.backstagepass.modmanager";
     public const string DisplayName = "Backstage Pass Mod Manager";
     /// <summary>Folder name of the manager's own files in BepInEx\plugins and BepInEx\patchers.</summary>
