@@ -8,6 +8,14 @@ removes them, and the in-game menu shows what is going on. MIT licensed (see `LI
 - **Tool menu for other mods**: [docs/mod-hub.md](docs/mod-hub.md) (the "Backstage" main-menu entry, `ModHub.Register`)
 - **Writing your own mods**: [docs/modding-guide.md](docs/modding-guide.md) (decompiled references, hooking on IL2CPP, gotchas, UI, rules) and the buildable template [examples/HelloBackstage](examples/HelloBackstage)
 
+## Screenshots
+
+![The Mods page (F10): installed mods, update checks, settings.](docs/screenshots/mods-page.png)
+*The Mods page (F10): installed mods, update checks, settings.*
+
+![The Backstage menu on the Home Screen, one entry per installed mod.](docs/screenshots/backstage-menu.jpg)
+*The Backstage menu on the Home Screen, one entry per installed mod.*
+
 ## Components
 
 | Part | Where it is installed | What it does |
